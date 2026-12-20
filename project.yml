@@ -1,0 +1,50 @@
+name: Kestrel
+options:
+  bundleIdPrefix: io.github.solomonriaz
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  indentWidth: 4
+  tabWidth: 4
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    COMBINE_HIDPI_IMAGES: YES
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: YES
+    CODE_SIGNING_REQUIRED: NO
+    DEAD_CODE_STRIPPING: YES
+    ARCHS: "arm64 x86_64"
+    ONLY_ACTIVE_ARCH: NO
+targets:
+  Kestrel:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Sources/KestrelCore
+      - path: Sources/KestrelApp
+        excludes:
+          - Info.plist
+          - Kestrel.entitlements
+          - Resources
+      - path: Sources/KestrelApp/Resources/Assets.xcassets
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Kestrel
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.solomonriaz.kestrel
+        INFOPLIST_FILE: Sources/KestrelApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Sources/KestrelApp/Kestrel.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/../Frameworks"
+

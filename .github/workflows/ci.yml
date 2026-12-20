@@ -1,0 +1,94 @@
+name: macOS CI & Release
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    name: Build, Test & Package (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show toolchain versions
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Run KestrelCore unit tests (SwiftPM)
+        run: swift test --parallel
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build universal Release app
+        run: |
+          xcodebuild \
+            -project Kestrel.xcodeproj \
+            -scheme Kestrel \
+            -configuration Release \
+            -derivedDataPath build/DerivedData \
+            -destination 'platform=macOS' \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_REQUIRED=NO \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            clean build
+
+      - name: Verify app bundle & ad-hoc signature
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release/Kestrel.app"
+          test -d "$APP_PATH"
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          file "$APP_PATH/Contents/MacOS/Kestrel"
+
+      - name: Package DMG installer
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release/Kestrel.app"
+          mkdir -p build/dmg-staging build/release
+          cp -R "$APP_PATH" build/dmg-staging/
+          ln -s /Applications build/dmg-staging/Applications
+          hdiutil create \
+            -volname "Kestrel" \
+            -srcfolder build/dmg-staging \
+            -ov -format UDZO \
+            build/release/Kestrel-macOS.dmg
+          shasum -a 256 build/release/Kestrel-macOS.dmg > build/release/Kestrel-macOS.dmg.sha256
+          ls -lh build/release/
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kestrel-macOS
+          path: |
+            build/release/Kestrel-macOS.dmg
+            build/release/Kestrel-macOS.dmg.sha256
+
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            build/release/Kestrel-macOS.dmg
+            build/release/Kestrel-macOS.dmg.sha256

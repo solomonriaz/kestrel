@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.dmg
+*.ipa
+*.app/
+*.dSYM/
+*.moved-aside
+*.xcuserstate
