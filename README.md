@@ -1,8 +1,8 @@
 <div align="center">
   <img src="./docs/assets/icon.png" width="128" height="128" alt="Kestrel app icon" />
   <h1>Kestrel</h1>
-  <p><strong>A native macOS process-to-project observatory &amp; port forensic deck.</strong></p>
-  <p>Map listening ports straight to their owning Git repo and branch, catch CPU &amp; memory spikes before your fans spin up, and audit exposed local servers from your menu bar.</p>
+  <p><strong>See which project is using each port on your Mac.</strong></p>
+  <p>Kestrel sits in the menu bar. It links every open port to its Git repo and branch, warns you when a local server is exposed to your network, and shows what is using your CPU and memory.</p>
   <p>
     <a href="https://github.com/solomonriaz/kestrel/actions/workflows/ci.yml"><img src="https://github.com/solomonriaz/kestrel/actions/workflows/ci.yml/badge.svg" alt="macOS CI" /></a>
     <img src="https://img.shields.io/badge/macOS-14.0%2B-111827?style=flat" alt="macOS 14.0+" />
