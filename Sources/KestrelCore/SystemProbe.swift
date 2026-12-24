@@ -19,9 +19,10 @@ public enum SystemProbe {
 
         let psOutput = runCommand(
             "/bin/ps",
-            arguments: ["-axo", "pid=,ppid=,pgid=,uid=,%cpu=,rss=,etime=,comm=,args="]
+            arguments: ["-axo", "pid=,ppid=,pgid=,uid=,%cpu=,rss=,etime=,args="]
         )
-        let processes = ProcessSnapshotParser.parse(psOutput)
+        let names = runCommand("/bin/ps", arguments: ["-axo", "pid=,comm="])
+        let processes = ProcessSnapshotParser.parse(psOutput, names: names)
         let processByPID = Dictionary(processes.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
 
         // Batch-fetch cwd only for listening PIDs to minimize overhead
