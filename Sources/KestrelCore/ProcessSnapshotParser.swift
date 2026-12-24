@@ -1,9 +1,17 @@
 import Foundation
 
-/// Parses `ps -axo pid=,ppid=,pgid=,uid=,%cpu=,rss=,etime=,comm=,args=` output.
+/// Parses `ps -axo pid=,ppid=,pgid=,uid=,%cpu=,rss=,etime=,args=` output.
 public enum ProcessSnapshotParser {
-    public static func parse(_ output: String) -> [ProcessEntry] {
+    /// `names` is the output of `ps -axo pid=,comm=`. It has to be a call of its own, because ps cuts every
+    /// column but the last one to 16 characters, and names and paths can contain spaces.
+    public static func parse(_ output: String, names: String = "") -> [ProcessEntry] {
         var entries: [ProcessEntry] = []
+        var paths: [Int: String] = [:]
+        for line in names.split(whereSeparator: \.isNewline) {
+            let tokens = splitLeadingTokens(String(line), count: 1)
+            let path = tokens.remainder.trimmingCharacters(in: .whitespaces)
+            if let pid = tokens.fields.first.flatMap(Int.init), !path.isEmpty { paths[pid] = path }
+        }
 
         for rawLine in output.split(whereSeparator: \.isNewline) {
             let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
@@ -25,16 +33,7 @@ public enum ProcessSnapshotParser {
             let remainder = tokens.remainder.trimmingCharacters(in: .whitespaces)
             guard !remainder.isEmpty else { continue }
 
-            // macOS `comm` may be a path without args boundary when using `comm=,args=`.
-            // Prefer extracting a clean basename from the first token of `args` while preserving full `args`.
-            let commToken = remainder.split(maxSplits: 1, whereSeparator: \.isWhitespace).first.map(String.init) ?? remainder
-            let argsString: String
-            if let spaceRange = remainder.rangeOfCharacter(from: .whitespaces) {
-                argsString = remainder[spaceRange.upperBound...].trimmingCharacters(in: .whitespaces)
-            } else {
-                argsString = remainder
-            }
-            let baseComm = URL(fileURLWithPath: commToken).lastPathComponent
+            let path = paths[pid] ?? remainder.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? remainder
 
             entries.append(
                 ProcessEntry(
@@ -45,8 +44,8 @@ public enum ProcessSnapshotParser {
                     cpuPercent: max(0, cpu),
                     rssBytes: max(0, rssKB) * 1024,
                     elapsedSeconds: elapsed,
-                    comm: baseComm.isEmpty ? commToken : baseComm,
-                    args: argsString.isEmpty ? commToken : argsString
+                    comm: URL(fileURLWithPath: path).lastPathComponent,
+                    args: remainder
                 )
             )
         }

@@ -77,7 +77,7 @@ final class KestrelCoreTests: XCTestCase {
         XCTAssertEqual(ProcessSnapshotParser.parseElapsedTime("3-01:00:10"), 3 * 86_400 + 3_610)
 
         let ps = """
-          4210    1   4210   501  24.5  184320   01:15:30 node node /Users/dev/app/vite --port 5173
+          4210    1   4210   501  24.5  184320   01:15:30 node /Users/dev/app/vite --port 5173
           9001 4210   4210   501   0.3   65536      04:12 /opt/homebrew/bin/python3 -m uvicorn main:app
         """
         let entries = ProcessSnapshotParser.parse(ps)
@@ -87,6 +87,21 @@ final class KestrelCoreTests: XCTestCase {
         XCTAssertEqual(entries[0].rssBytes, 184_320 * 1024)
         XCTAssertEqual(entries[1].comm, "python3")
         XCTAssertTrue(entries[1].args.contains("uvicorn"))
+    }
+
+    func testProcessNamesAreCompleteSoThatProtectedOnesAreRecognized() {
+        let ps = """
+          420    1   420   501   0.0   44864 01-14:25:35 /System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow console
+          950    1   950   501   3.0  204800    02:10:05 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --flag
+        """
+        let names = """
+          420 /System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow
+          950 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+        """
+        let entries = ProcessSnapshotParser.parse(ps, names: names)
+        XCTAssertEqual(entries.map(\.comm), ["loginwindow", "Google Chrome"])
+        let verdict = SafetyPolicy.evaluate(pid: 420, uid: 501, processName: entries[0].comm, currentUID: 501)
+        XCTAssertFalse(verdict.canTerminate)
     }
 
     func testProjectResolverGitAndManifests() throws {
