@@ -20,16 +20,16 @@
 - **Which repo and branch owns `:5173` right now?** Walks from each listener's working directory (and CLI arguments) to `.git/HEAD`, `.git/config`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, and `Package.swift`.
 - **Did I accidentally expose Postgres or a dev server on `0.0.0.0`?** Audits every active listener for LAN exposure, exposed databases, dual-stack overlaps, colliding PIDs, and forgotten dev servers running longer than 48 hours.
 - **What just spiked CPU or started leaking RAM?** Maintains a rolling baseline with **robust Median + MAD z-score** spike detection and monotonic **RSS memory-growth slope** tracking (MB/min), persisting forensic offender snapshots locally in JSONL.
-- **Is it safe to kill?** `SafetyPolicy` refuses to terminate `launchd`, `kernel_task`, `WindowServer`, `Finder`, `Dock`, `loginwindow`, PID `<= 1`, and root-owned daemons—defaulting to graceful `SIGTERM` with explicit confirmation before any `SIGKILL`.
+- **Is it safe to kill?** `SafetyPolicy` refuses to terminate `launchd`, `kernel_task`, `WindowServer`, `Finder`, `Dock`, `loginwindow`, PID `<= 1`, and root-owned daemons, defaulting to graceful `SIGTERM` with explicit confirmation before any `SIGKILL`.
 
 ## Features
 
-- **Menu Bar Instrument Cluster** — Live active-port count, warning badge, sparkline, LAN-exposure banner, and one-click Open / Copy URL / Stop actions.
-- **Observatory (`NavigationSplitView`)** — Listening services grouped by Git repository with framework archetype badges (Vite, Next.js, Node.js, Python/FastAPI/Uvicorn, Rust, Go, Swift, Ruby, PostgreSQL, Redis, MySQL, MongoDB, Docker, Ollama, Storybook, Proxy).
-- **Forensic Timeline** — Expandable snapshot cards capturing the top 5 offenders, owning project, z-score severity, and relative timestamp—plus a **Simulate Spike** button to inspect the workflow anytime.
-- **Instant `⌘K` Command Palette** — Fuzzy-jump to any port, repository, view, export action, or safe stop command.
-- **Markdown Snapshot Export** — One-click export of active ports, exposure audits, and recent forensic events.
-- **Zero Cloud, Zero Telemetry** — Runs 100% locally. No analytics, no accounts, no background network requests.
+- **Menu Bar Instrument Cluster**: Live active-port count, warning badge, sparkline, LAN-exposure banner, and one-click Open / Copy URL / Stop actions.
+- **Observatory (`NavigationSplitView`)**: Listening services grouped by Git repository with framework archetype badges (Vite, Next.js, Node.js, Python/FastAPI/Uvicorn, Rust, Go, Swift, Ruby, PostgreSQL, Redis, MySQL, MongoDB, Docker, Ollama, Storybook, Proxy).
+- **Forensic Timeline**: Expandable snapshot cards capturing the top 5 offenders, owning project, z-score severity, and relative timestamp, plus a **Simulate Spike** button to inspect the workflow anytime.
+- **Instant `⌘K` Command Palette**: Fuzzy-jump to any port, repository, view, export action, or safe stop command.
+- **Markdown Snapshot Export**: One-click export of active ports, exposure audits, and recent forensic events.
+- **Zero Cloud, Zero Telemetry**: Runs 100% locally. No analytics, no accounts, no background network requests.
 
 ## Architecture
 
